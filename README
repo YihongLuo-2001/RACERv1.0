@@ -1,0 +1,50 @@
+# Description of RACER1.0:
+#   RNA-seq Alignment and Correction for Exonic Refinement pipeline version 1.0.
+#   This computational workflow validates gene annotation accuracy by mapping
+#   high-throughput sequencing reads to genomic features. The pipeline integrates
+#   three main modules: (1) SRA data retrieval by species or accession number,
+#   (2) CDS extraction from GenBank files, and (3) read alignment with coverage
+#   visualization. RACER1.0 enables researchers to assess annotation quality,
+#   identify discrepancies between annotated genes and empirical sequencing data,
+#   and guide manual curation of gene models.
+#
+
+#####################################
+Module 1.
+s01.getSRADatabyLatinNameOrSRANo.sh
+
+#   This script automates the retrieval of SRA sequencing data by either species Latin name or
+#   specific SRR accession number. It uses SRA Toolkit and Biopython to search, download, and
+#   decompress Illumina HiSeq data into a default or user-specified output directory. The script
+#   supports configurable output paths, process IDs, and dependency directories for flexible 
+#   pipeline integration.
+ 
+# Pipeline Steps:
+#   Step 1. Search SRA database for relevant sequencing data
+#   Step 2. Download SRA files
+#   Step 3. Decompress SRA to FASTQ format
+
+Example1: bash  s01.getSRADatabyLatinNameOrSRANo.sh -r "SRR30226561"
+Example2: bash  s01.getSRADatabyLatinNameOrSRANo.sh -s "Arabidopsis thaliana"
+
+#####################################
+Module 2.
+s02.getCDSfromGBFile.sh
+#   This script extracts CDS (coding sequence) or specific gene sequences from a Genbank file 
+#   and outputs them in FASTA format using Biopython. It allows users to either extract all CDS
+#   regions or target a particular gene by name, with flexible options for output directories and
+#   file naming. The extracted sequences can be directly used for downstream analyses.
+
+
+Example1: bash  s02.getCDSfromGBFile.sh -i example/6342_NC_034327_trans.gb -fa extracted_seq.fasta -g rps12
+Example2: bash  s02.getCDSfromGBFile.sh -i example/6342_NC_034327_trans.gb -fa extracted_seq.fasta
+
+#####################################
+Module 3. s03.mapReads2RefSeq.sh
+#   This script performs RNA sequence alignment for sequence correction assessment by 
+#   mapping reads from a FASTQ file to a reference gene sequence from a FASTA file. It utilizes
+#   BWA and Samtools for alignment processing and generates a visualization output as a JPG
+#   file. The script supports flexible input options including Genbank files, FASTA sequences, 
+#   and configurable output directories for integration into larger analysis pipelines.
+
+# Example: bash  s03.mapReads2RefSeq.sh -fq example/SRR30226561_1.fastq -fa example/extracted_seq.fasta
